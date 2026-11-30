@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="TGL(남자)·WTGL(여자) 실내 테크 골프 리그 경기 결과, 유튜브 하이라이트, 주요 스포츠 기사를 매일 아침 확인하는 데일리 허브">
+  <title>TGL · WTGL Daily</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">본문으로 바로가기</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-row">
+        <a href="#home" class="brand" aria-label="TGL · WTGL Daily 홈">
+          <span class="brand-mark" aria-hidden="true">
+            <span class="dot dot-tgl"></span>
+            <span class="dot dot-wtgl"></span>
+          </span>
+          <span class="brand-title">TGL · WTGL Daily</span>
+        </a>
+        <nav class="view-nav" aria-label="화면 전환">
+          <a href="#home" class="nav-pill is-active" data-view="home">오늘</a>
+          <a href="#archive" class="nav-pill" data-view="archive">아카이브</a>
+        </nav>
+      </div>
+
+      <div class="league-toggle" role="group" aria-label="리그 필터">
+        <button type="button" class="league-btn is-active" data-league="ALL" aria-pressed="true">전체</button>
+        <button type="button" class="league-btn league-btn-tgl" data-league="TGL" aria-pressed="false">
+          <span class="league-dot" aria-hidden="true"></span>TGL
+        </button>
+        <button type="button" class="league-btn league-btn-wtgl" data-league="WTGL" aria-pressed="false">
+          <span class="league-dot" aria-hidden="true"></span>WTGL
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <div id="preview-bar" class="preview-bar" hidden></div>
+    <div id="run-alert" class="run-alert" role="alert" hidden></div>
+
+    <!-- HOME VIEW -->
+    <div id="view-home">
+      <!-- F1: 오늘의 상태 배너 -->
+      <section class="section" aria-labelledby="heading-status">
+        <div class="section-head">
+          <h1 id="heading-status" class="section-title">오늘의 상태</h1>
+          <span id="status-date" class="meta-chip">불러오는 중...</span>
+        </div>
+        <div id="status-grid" class="status-grid" aria-live="polite">
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+        </div>
+      </section>
+
+      <!-- F2: 최근 경기 결과 -->
+      <section class="section" aria-labelledby="heading-matches">
+        <div class="section-head">
+          <h2 id="heading-matches" class="section-title">최근 경기 결과</h2>
+          <span id="matches-count" class="count-pill">0</span>
+        </div>
+        <div id="matches-grid" class="card-grid"></div>
+      </section>
+
+      <!-- F3: 하이라이트 영상 -->
+      <section class="section" aria-labelledby="heading-videos">
+        <div class="section-head">
+          <h2 id="heading-videos" class="section-title">하이라이트 영상</h2>
+          <span id="videos-count" class="count-pill">0</span>
+        </div>
+        <div id="videos-grid" class="card-grid"></div>
+      </section>
+
+      <!-- F4: 주요 기사 -->
+      <section class="section" aria-labelledby="heading-articles">
+        <div class="section-head">
+          <h2 id="heading-articles" class="section-title">주요 기사</h2>
+          <span id="articles-count" class="count-pill">0</span>
+        </div>
+        <div id="articles-grid" class="card-grid"></div>
+      </section>
+
+      <!-- F5: 공식 사이트 스크린샷 -->
+      <section class="section" aria-labelledby="heading-screenshots">
+        <div class="section-head">
+          <h2 id="heading-screenshots" class="section-title">공식 사이트 스냅샷</h2>
+          <div class="carousel-controls">
+            <button type="button" id="shot-prev" class="icon-btn" aria-label="이전 스크린샷">&#8249;</button>
+            <button type="button" id="shot-next" class="icon-btn" aria-label="다음 스크린샷">&#8250;</button>
+          </div>
+        </div>
+        <div id="screenshots-track" class="screenshots-track" tabindex="0" aria-label="공식 사이트 스크린샷 캐러셀"></div>
+      </section>
+
+      <!-- F7: 시즌 정보 (순위 · 다음 경기 · 팀) -->
+      <section class="section" aria-labelledby="heading-season">
+        <div class="section-head">
+          <h2 id="heading-season" class="section-title">시즌 정보</h2>
+        </div>
+        <div class="season-layout">
+          <div class="panel">
+            <h3 class="panel-title">순위표</h3>
+            <div id="standings-container"></div>
+          </div>
+          <div class="panel">
+            <h3 class="panel-title">다음 경기</h3>
+            <div id="upcoming-container"></div>
+          </div>
+        </div>
+        <div class="panel teams-panel">
+          <h3 class="panel-title">참가 팀 &amp; 로스터</h3>
+          <div id="teams-container" class="teams-grid"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- F6: ARCHIVE VIEW -->
+    <div id="view-archive" hidden>
+      <section class="section" aria-labelledby="heading-archive">
+        <div class="section-head">
+          <h1 id="heading-archive" class="section-title">누적 아카이브</h1>
+          <span id="archive-total" class="count-pill">0</span>
+        </div>
+
+        <div class="archive-filters" role="region" aria-label="아카이브 필터">
+          <label class="search-field">
+            <span class="sr-only">키워드 검색</span>
+            <input type="search" id="archive-search" placeholder="팀, 선수, 제목, 매체 검색..." autocomplete="off">
+          </label>
+          <div class="filter-row">
+            <div class="filter-group" role="group" aria-label="콘텐츠 유형">
+              <button type="button" class="chip-btn is-active" data-type="ALL">전체</button>
+              <button type="button" class="chip-btn" data-type="match">경기</button>
+              <button type="button" class="chip-btn" data-type="video">영상</button>
+              <button type="button" class="chip-btn" data-type="article">기사</button>
+            </div>
+            <label class="select-wrap">
+              <span class="sr-only">시즌 선택</span>
+              <select id="archive-season">
+                <option value="ALL">모든 시즌</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div id="archive-months-nav" class="months-nav" aria-label="월별 데이터 선택"></div>
+        <div id="archive-list" class="archive-list"></div>
+        <div id="archive-load-more-wrap" class="load-more-wrap" hidden>
+          <button type="button" id="archive-load-more" class="btn-secondary">이전 달 더 불러오기</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Lightbox Modal for Official Screenshots -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="스크린샷 확대 보기" hidden>
+    <div class="lightbox-backdrop" data-close-lightbox></div>
+    <div class="lightbox-dialog">
+      <button type="button" class="lightbox-close icon-btn" data-close-lightbox aria-label="닫기">&times;</button>
+      <img id="lightbox-img" src="" alt="">
+      <div id="lightbox-caption" class="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <!-- F8: 푸터 -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p id="footer-updated" class="footer-status">갱신 시각 확인 중...</p>
+      <p class="footer-note">
+        경기 일정·결과·순위는 TGL 및 WTGL 공식 사이트 기준입니다. 본 사이트는 개인 열람용 비공식 허브이며 공식 로고를 사용하지 않습니다.
+      </p>
+    </div>
+  </footer>
+
+  <script src="assets/js/app.js" defer></script>
+</body>
+</html>
