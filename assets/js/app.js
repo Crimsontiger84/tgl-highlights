@@ -697,10 +697,33 @@
     }
   }
 
+  function applyTheme(theme) {
+    const resolved = theme === "light" ? "light" : "dark";
+    document.documentElement.dataset.theme = resolved;
+    const btn = $("#theme-toggle");
+    if (btn) {
+      const isLight = resolved === "light";
+      btn.textContent = isLight ? "☾" : "☀";
+      btn.setAttribute("aria-pressed", String(isLight));
+      btn.setAttribute("aria-label", isLight ? "다크 모드로 전환" : "라이트 모드로 전환");
+    }
+  }
+
+  function initTheme() {
+    let saved = "dark";
+    try {
+      if (localStorage.getItem("tgl_theme") === "light") saved = "light";
+    } catch {
+      saved = "dark";
+    }
+    applyTheme(saved);
+  }
+
   function openLightbox(src, alt, caption, url) {
     const lb = $("#lightbox");
-    $("#lightbox-img").src = src;
-    $("#lightbox-img").alt = alt;
+    const img = $("#lightbox-img");
+    img.setAttribute("src", src);
+    img.setAttribute("alt", alt);
     $("#lightbox-caption").innerHTML = `
       <span>${escapeHtml(caption)}</span>
       <a class="inline-link" href="${safeUrl(url)}" target="_blank" rel="noopener noreferrer">공식 페이지 열기 &rarr;</a>
@@ -712,12 +735,27 @@
   function closeLightbox() {
     const lb = $("#lightbox");
     lb.hidden = true;
-    $("#lightbox-img").src = "";
+    const img = $("#lightbox-img");
+    img.removeAttribute("src");
+    img.setAttribute("alt", "");
     document.body.style.overflow = "";
   }
 
   function bindEvents() {
     window.addEventListener("hashchange", syncRoute);
+
+    const themeBtn = $("#theme-toggle");
+    if (themeBtn) {
+      themeBtn.addEventListener("click", () => {
+        const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+        try {
+          localStorage.setItem("tgl_theme", next);
+        } catch {
+          // ignore storage errors
+        }
+        applyTheme(next);
+      });
+    }
 
     // League toggle
     document.querySelectorAll(".league-btn").forEach((btn) => {
@@ -823,6 +861,7 @@
   }
 
   async function init() {
+    initTheme();
     bindEvents();
     try {
       const [status, standings, schedule, index] = await Promise.all([

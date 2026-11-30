@@ -1,8 +1,12 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-    Daily 07:00 KST automation pipeline for TGL / WTGL Highlights Hub (PRD §6.2).
+    Daily 07:00 KST automation pipeline for TGL / WTGL Highlights Hub (PRD §6.2, TASKS #2).
 #>
+
+param(
+    [switch]$TestGuard
+)
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
@@ -44,6 +48,89 @@ function Invoke-LoggedCommand {
     }
 }
 
+function Test-PathAllowed {
+    param([string]$RelPath)
+    $norm = $RelPath.Trim().Trim('"') -replace '\\', '/'
+    if ($norm -match '^data/') { return $true }
+    if ($norm -match '^assets/screenshots/') { return $true }
+    if ($norm -eq 'REPORT.md') { return $true }
+    return $false
+}
+
+function Assert-AllowedChanges {
+    <#
+    .SYNOPSIS
+        Verify git status --porcelain only touches data/**, assets/screenshots/**, or REPORT.md.
+        Reverts unauthorized changes, logs violation, and returns $false if any violation exists.
+    #>
+    $statusLines = @(& git status --porcelain -uall)
+    $violations = @()
+
+    foreach ($line in $statusLines) {
+        if ([string]::IsNullOrWhiteSpace($line) -or $line.Length -lt 4) { continue }
+        $xy = $line.Substring(0, 2)
+        $rawPath = $line.Substring(3).Trim()
+
+        # Handle renames: "old -> new"
+        $pathsToCheck = @()
+        if ($rawPath -match ' -> ') {
+            $parts = $rawPath -split ' -> '
+            $pathsToCheck += $parts[0]
+            $pathsToCheck += $parts[1]
+        } else {
+            $pathsToCheck += $rawPath
+        }
+
+        foreach ($p in $pathsToCheck) {
+            $cleanPath = $p.Trim().Trim('"') -replace '\\', '/'
+            if (-not (Test-PathAllowed -RelPath $cleanPath)) {
+                $violations += [PSCustomObject]@{
+                    Status = $xy
+                    Path   = $cleanPath
+                }
+            }
+        }
+    }
+
+    if ($violations.Count -eq 0) {
+        return $true
+    }
+
+    $vList = ($violations | ForEach-Object { "[$($_.Status)] $($_.Path)" }) -join ", "
+    Write-Log "SECURITY GUARD VIOLATION: Unauthorized file changes outside allowed paths (data/**, assets/screenshots/**, REPORT.md): $vList"
+
+    foreach ($v in $violations) {
+        $fullPath = Join-Path $RepoRoot ($v.Path -replace '/', '\')
+        if ($v.Status -eq '??') {
+            if (Test-Path $fullPath) {
+                Remove-Item -Path $fullPath -Force -Recurse -ErrorAction SilentlyContinue
+                Write-Log "GUARD REVERT: Removed unauthorized untracked file $($v.Path)"
+            }
+        } else {
+            & git reset -q HEAD -- $v.Path 2>$null
+            & git checkout -- $v.Path 2>$null
+            Write-Log "GUARD REVERT: Restored unauthorized tracked file $($v.Path)"
+        }
+    }
+
+    # Also revert data/ changes so no tainted update is deployed
+    & git checkout -- data 2>$null
+    Write-Log "GUARD ABORT: Deployment aborted due to unauthorized path modification."
+    return $false
+}
+
+if ($TestGuard) {
+    Write-Log "=== Running path guard verification (-TestGuard) ==="
+    $ok = Assert-AllowedChanges
+    if ($ok) {
+        Write-Log "GUARD TEST RESULT: PASS (all changes within allowed paths)"
+        exit 0
+    } else {
+        Write-Log "GUARD TEST RESULT: BLOCKED (unauthorized changes detected & reverted)"
+        exit 2
+    }
+}
+
 Write-Log "=== Starting daily TGL/WTGL pipeline ($DateStr) ==="
 
 # 1. git pull --rebase origin main
@@ -70,6 +157,11 @@ if ($agyRes.ExitCode -ne 0) {
     Write-Log "WARN: agy -p initial run exited with $($agyRes.ExitCode)"
 }
 
+# Guard check immediately after agy execution
+if (-not (Assert-AllowedChanges)) {
+    exit 1
+}
+
 # 4 & 5. Validate with up to 2 fix retries via agy -p
 $ValidationPassed = $false
 $MaxRetries = 2
@@ -85,6 +177,7 @@ for ($attempt = 0; $attempt -le $MaxRetries; $attempt++) {
     Write-Log "Validation FAILED on attempt $($attempt + 1)."
     if ($attempt -lt $MaxRetries) {
         $fixPrompt = @"
+안전 제한: 오직 data/**, assets/screenshots/**, REPORT.md만 수정할 수 있으며 git 실행·패키지 설치·파일 삭제를 금지한다.
 scripts/validate.py 검증이 실패했다. 아래 오류 목록을 확인하고 data/ 파일을 수정해 검증을 통과시켜라.
 기존 아카이브 항목은 삭제하거나 id를 변경하지 말고, 신규 항목 또는 스키마/링크 오류만 수정하라.
 
@@ -96,6 +189,9 @@ $($valRes.Output)
             "--dangerously-skip-permissions",
             "--disable-slash-commands"
         )
+        if (-not (Assert-AllowedChanges)) {
+            exit 1
+        }
     }
 }
 
@@ -103,6 +199,11 @@ $($valRes.Output)
 $TempManifest = Join-Path $RepoRoot "data\.latest_screenshots.json"
 if (Test-Path $TempManifest) {
     Remove-Item -Path $TempManifest -Force
+}
+
+# Final guard check before staging & pushing
+if (-not (Assert-AllowedChanges)) {
+    exit 1
 }
 
 if ($ValidationPassed) {

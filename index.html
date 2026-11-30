@@ -6,6 +6,14 @@
   <meta name="color-scheme" content="dark light">
   <meta name="description" content="TGL(남자)·WTGL(여자) 실내 테크 골프 리그 경기 결과, 유튜브 하이라이트, 주요 스포츠 기사를 매일 아침 확인하는 데일리 허브">
   <title>TGL · WTGL Daily</title>
+  <script>
+    try {
+      var t = localStorage.getItem("tgl_theme");
+      document.documentElement.dataset.theme = t === "light" ? "light" : "dark";
+    } catch (e) {
+      document.documentElement.dataset.theme = "dark";
+    }
+  </script>
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -21,10 +29,13 @@
           </span>
           <span class="brand-title">TGL · WTGL Daily</span>
         </a>
-        <nav class="view-nav" aria-label="화면 전환">
-          <a href="#home" class="nav-pill is-active" data-view="home">오늘</a>
-          <a href="#archive" class="nav-pill" data-view="archive">아카이브</a>
-        </nav>
+        <div class="header-actions">
+          <nav class="view-nav" aria-label="화면 전환">
+            <a href="#home" class="nav-pill is-active" data-view="home">오늘</a>
+            <a href="#archive" class="nav-pill" data-view="archive">아카이브</a>
+          </nav>
+          <button type="button" id="theme-toggle" class="icon-btn theme-btn" aria-label="라이트 모드로 전환" aria-pressed="false" title="라이트/다크 테마 전환">☀</button>
+        </div>
       </div>
 
       <div class="league-toggle" role="group" aria-label="리그 필터">
@@ -161,7 +172,7 @@
     <div class="lightbox-backdrop" data-close-lightbox></div>
     <div class="lightbox-dialog">
       <button type="button" class="lightbox-close icon-btn" data-close-lightbox aria-label="닫기">&times;</button>
-      <img id="lightbox-img" src="" alt="">
+      <img id="lightbox-img" alt="">
       <div id="lightbox-caption" class="lightbox-caption"></div>
     </div>
   </div>

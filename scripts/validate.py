@@ -149,6 +149,11 @@ def main() -> int:
         sources = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
 
     allowed_domains = {d.lower().removeprefix("www.") for d in sources.get("allowed_article_domains", [])}
+    official_domains = {
+        get_domain(cfg.get("base_url", ""))
+        for cfg in sources.get("official_sites", {}).values()
+        if cfg.get("base_url")
+    }
     allowed_yt_handles = set()
     allowed_yt_names = set()
     for ch in sources.get("youtube_channels", []):
@@ -334,13 +339,26 @@ def main() -> int:
         except Exception as exc:
             errors.append(f"data/index.json parse error: {exc}")
 
-    # Calculate new items compared to HEAD
+    # Calculate new items compared to HEAD & external media ratio for new articles
     new_counts = {"video": 0, "article": 0, "match": 0}
+    new_article_total = 0
+    new_article_external = 0
     for item in all_items:
         if item["id"] not in prev_all_ids:
             t = item.get("type")
             if t in new_counts:
                 new_counts[t] += 1
+            if t == "article":
+                new_article_total += 1
+                dom = get_domain(item.get("source_url", ""))
+                is_official = any(dom == od or dom.endswith("." + od) for od in official_domains if od)
+                if not is_official:
+                    new_article_external += 1
+
+    if new_article_total > 0 and (new_article_external * 2 < new_article_total):
+        warnings.append(
+            f"External media ratio below 50% for new articles: {new_article_external}/{new_article_total}"
+        )
 
     result = "PASS" if not errors else "FAIL"
     updated_at = status_data.get("updated_at", "unknown")
@@ -354,6 +372,7 @@ def main() -> int:
         print(
             f"new_items: video {new_counts['video']}, article {new_counts['article']}, match {new_counts['match']} | total: {len(all_items)}"
         )
+        print(f"external_ratio: {new_article_external}/{new_article_total}")
         if errors:
             print("errors:")
             for e in errors[:10]:
@@ -368,6 +387,7 @@ def main() -> int:
         print(
             f"new_items: video {new_counts['video']}, article {new_counts['article']}, match {new_counts['match']} | total: {len(all_items)}"
         )
+        print(f"external_ratio: {new_article_external}/{new_article_total}")
         if errors:
             print("ERRORS:")
             for e in errors:

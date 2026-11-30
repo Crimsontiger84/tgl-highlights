@@ -1,7 +1,7 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-    Register Windows Task Scheduler job for daily 07:00 KST update (PRD §6.1).
+    Register Windows Task Scheduler job for daily 07:00 KST update (PRD §6.1, TASKS #2).
 #>
 
 Set-StrictMode -Version Latest
@@ -19,6 +19,8 @@ $Action = New-ScheduledTaskAction `
 $Trigger = New-ScheduledTaskTrigger -Daily -At "07:00"
 
 $Settings = New-ScheduledTaskSettingsSet `
+    -WakeToRun `
+    -RunOnlyIfNetworkAvailable `
     -StartWhenAvailable `
     -AllowStartIfOnBatteries `
     -DontStopIfGoingOnBatteries `
@@ -26,35 +28,24 @@ $Settings = New-ScheduledTaskSettingsSet `
     -MultipleInstances IgnoreNew
 
 $CurrentUser = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
-$RegisteredMode = "S4U (regardless of logon)"
+$Principal = New-ScheduledTaskPrincipal -UserId $CurrentUser -LogonType Interactive -RunLevel Limited
 
-try {
-    # Attempt S4U logon (runs whether user is logged on or not, without storing password)
-    $Principal = New-ScheduledTaskPrincipal -UserId $CurrentUser -LogonType S4U -RunLevel Limited
-    Register-ScheduledTask `
-        -TaskName $TaskName `
-        -Action $Action `
-        -Trigger $Trigger `
-        -Settings $Settings `
-        -Principal $Principal `
-        -Description "Daily 07:00 KST TGL/WTGL Highlights Hub auto-updater" `
-        -Force | Out-Null
-} catch {
-    # Fallback to Interactive if non-elevated account lacks SeBatchLogonRight / S4U registration permission
-    Write-Warning "S4U registration failed ($($_.Exception.Message)). Falling back to Interactive logon mode."
-    $RegisteredMode = "Interactive (fallback; run as Administrator for regardless-of-logon S4U)"
-    $Principal = New-ScheduledTaskPrincipal -UserId $CurrentUser -LogonType Interactive -RunLevel Limited
-    Register-ScheduledTask `
-        -TaskName $TaskName `
-        -Action $Action `
-        -Trigger $Trigger `
-        -Settings $Settings `
-        -Principal $Principal `
-        -Description "Daily 07:00 KST TGL/WTGL Highlights Hub auto-updater" `
-        -Force | Out-Null
-}
+Register-ScheduledTask `
+    -TaskName $TaskName `
+    -Action $Action `
+    -Trigger $Trigger `
+    -Settings $Settings `
+    -Principal $Principal `
+    -Description "Daily 07:00 KST TGL/WTGL Highlights Hub auto-updater" `
+    -Force | Out-Null
 
+$Task = Get-ScheduledTask -TaskName $TaskName
 $Info = Get-ScheduledTaskInfo -TaskName $TaskName
 Write-Output "Task registered: $TaskName"
-Write-Output "Logon mode: $RegisteredMode"
+Write-Output "LogonType: $($Task.Principal.LogonType)"
+Write-Output "WakeToRun: $($Task.Settings.WakeToRun)"
+Write-Output "RunOnlyIfNetworkAvailable: $($Task.Settings.RunOnlyIfNetworkAvailable)"
+Write-Output "StartWhenAvailable: $($Task.Settings.StartWhenAvailable)"
+Write-Output "DisallowStartIfOnBatteries: $($Task.Settings.DisallowStartIfOnBatteries)"
+Write-Output "StopIfGoingOnBatteries: $($Task.Settings.StopIfGoingOnBatteries)"
 Write-Output "NextRunTime: $($Info.NextRunTime)"
