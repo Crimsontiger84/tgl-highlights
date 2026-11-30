@@ -1,14 +1,11 @@
 STATUS: DONE
-site_url: https://crimsontiger84.github.io/tgl-highlights/
-official_urls: TGL=https://tglgolf.com (/schedule,/results,/standings,/teams,/news/latest), WTGL=https://wtglgolf.com (/schedule,/results,/standings,/teams,/news), YouTube=@TGL (UCgk93lGsVvGQrcQ-GHvh9uw, 공용)
-validate: PASS (total 95: match 25, video 40, article 30 | errors 0, warnings 0)
-scheduler: registered (TGL-WTGL-Daily-Update), next run 2026-12-01 07:00:00 KST (Interactive mode, StartWhenAvailable)
-decisions_needed:
-- 작업 스케줄러 S4U(로그온 여부 무관) 등록 시 Access Denied로 Interactive 모드로 폴백됨. 로그아웃 상태에서도 07:00 실행이 필요하면 관리자 권한 PowerShell에서 `scripts/register_task.ps1` 재실행 여부 결정 필요
-- 초기 백필 기사 30건은 본문 확인이 확실한 공식 사이트(TGL.com/WTGL.com) 기사 중심으로 구성함. 일일 수집 시 외부 스포츠 매체(ESPN/LPGA.com/Golf Digest 등) 목표 비율 지정 여부 확인 필요
-- `scripts/run_daily.ps1`의 무인 실행을 위해 `agy -p --dangerously-skip-permissions --disable-slash-commands` 옵션을 사용함. 권한 정책 유지 여부 확인 필요
+task: #2
+validate: PASS (total 95: match 25, video 40, article 30 | external_ratio: 0/0 | errors: 0, warnings: 0)
+daily_runs: 12-01 PENDING (scheduled 2026-12-01 07:00 KST), 12-02 PENDING (scheduled 2026-12-02 07:00 KST)
+external_ratio: 12-01 PENDING, 12-02 PENDING (unit test: 0/1 -> WARN/PASS, 1/2 -> 0 warnings/PASS)
+guard: PASS (clean tree exit 0; unauthorized [M index.html, ?? _guard_test_untracked.tmp] detected, logged, reverted, aborted with exit 2)
 issues:
-- DoD 마지막 항목("2일 연속 자동 실행 후 아카이브 누적")은 2026-12-01~12-02 07:00 KST 스케줄 실행 이후 검증 예정
-- `tglgolf.com/news`는 404이며 실제 공식 뉴스 경로는 `https://tglgolf.com/news/latest`로 확인해 `config/sources.json`에 반영함
-- YouTube `@WTGL` 핸들은 무관한 채널(West Texas Golf Lounge)로 확인되어 제외하고, `wtglgolf.com` 공식 링크 기준 `@TGL`(UCgk93lGsVvGQrcQ-GHvh9uw)을 공용 공식 채널로 등록함
-- UI 상태별 미리보기 검증 지원: `?preview=match_day|no_match|off_season|empty|fail` 쿼리 파라미터로 5개 상태 즉시 확인 가능
+- 현재 시각(2026-11-30 21:20 KST) 기준 12-01, 12-02 07:00 KST 자동 실행은 도래 전으로 로그 확인 대기 중
+- 작업 스케줄러 재등록 확인 완료: Interactive, WakeToRun=True, RunOnlyIfNetworkAvailable=True, StartWhenAvailable=True, DisallowStartIfOnBatteries=False, StopIfGoingOnBatteries=False, NextRunTime=2026-12-01 07:00:00
+- UI 수정 검증 완료: OS 라이트 모드에서도 다크 기본 적용, 헤더 라이트/다크 토글(localStorage 저장), 라이트박스 빈 src 제거(불필요 요청 0건), 375px 모바일 가로 스크롤 없음
+- 참고: 작업 #2 커밋 시 Claude가 로컬에서 수정한 `TASKS.md`는 내용 변경 없이 그대로 git에 반영하여 내일 07:00 자동 실행 시 path guard 오탐 및 rebase 충돌을 방지함
