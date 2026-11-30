@@ -48,3 +48,11 @@
   sample_en: (영어 요약 예시 2개)
   issues: (목록)
   ```
+
+## 완료: #2 (2026-11-30, Claude 검토·배포 d32d157)
+
+## 현재 작업: #3 정적 파일 캐시 무효화
+- 문제: UI 배포 직후 브라우저가 옛 `app.js`(캐시)와 새 `index.html`을 섞어 실행해 기능이 동작하지 않음(최대 10분).
+- 지시: `index.html`의 CSS/JS 참조에 버전 쿼리(`?v=<짧은 해시 또는 날짜>`)를 붙인다. `app.js`가 `data/*.json`을 불러올 때는 `cache: 'no-cache'`를 쓴다.
+- 버전 값은 UI 파일이 바뀔 때만 바꾼다(일일 데이터 갱신 때는 그대로 둔다).
+- git commit/push 금지(Claude가 배포). 완료 후 `REPORT.md` 맨 아래에 `task#3: DONE|BLOCKED, version=...` 한 줄 추가.
