@@ -27,7 +27,7 @@ function Write-Log {
     param([string]$Message)
     $ts = [System.TimeZoneInfo]::ConvertTimeBySystemTimeZoneId([DateTime]::UtcNow, "Korea Standard Time").ToString("yyyy-MM-dd HH:mm:ss")
     $line = "[$ts KST] $Message"
-    Write-Output $line
+    Write-Host $line
     Add-Content -Path $LogFile -Value $line -Encoding UTF8
 }
 
@@ -107,14 +107,14 @@ function Assert-AllowedChanges {
                 Write-Log "GUARD REVERT: Removed unauthorized untracked file $($v.Path)"
             }
         } else {
-            & git reset -q HEAD -- $v.Path 2>$null
-            & git checkout -- $v.Path 2>$null
+            $null = & git reset -q HEAD -- $v.Path 2>$null
+            $null = & git checkout -- $v.Path 2>$null
             Write-Log "GUARD REVERT: Restored unauthorized tracked file $($v.Path)"
         }
     }
 
     # Also revert data/ changes so no tainted update is deployed
-    & git checkout -- data 2>$null
+    $null = & git checkout -- data 2>$null
     Write-Log "GUARD ABORT: Deployment aborted due to unauthorized path modification."
     return $false
 }
