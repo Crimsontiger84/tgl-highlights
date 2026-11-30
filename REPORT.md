@@ -12,3 +12,5 @@ issues:
 - 현재 시각(2026-11-30 21:42 KST) 기준 12-01, 12-02 07:00 KST 자동 실행은 도래 전으로 pending
 - 작업 스케줄러 확인 완료: Interactive, WakeToRun=True, RunOnlyIfNetworkAvailable=True, StartWhenAvailable=True, DisallowStartIfOnBatteries=False, StopIfGoingOnBatteries=False, NextRunTime=2026-12-01 07:00:00
 - 규칙에 따라 CLAUDE.md/PRD.md/TASKS.md 미수정 및 git commit/push 미수행 (Claude 검토 후 배포 대기)
+task#3: DONE, version=c894b6bc
+task#4: DONE, version=00c4afac

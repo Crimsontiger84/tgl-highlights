@@ -242,6 +242,21 @@
   };
 
   const KO_MONTHS_EN = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const MONTHS_EN_LONG = [
+    "",
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ];
   const KO_WEEKDAYS_EN = { 월: "Mon", 화: "Tue", 수: "Wed", 목: "Thu", 금: "Fri", 토: "Sat", 일: "Sun" };
 
   const state = {
@@ -257,6 +272,8 @@
     index: null,
     loadedMonths: new Map(),
     allMonthsOrder: [],
+    lastSelectedMonth: null,
+    archiveNavScrolledOnce: false,
     previewMode: null,
   };
 
@@ -973,15 +990,101 @@
     }
   }
 
-  function renderArchiveMonthsNav() {
+  function parseYearMonth(ym) {
+    const m = String(ym || "").match(/^(\d{4})-(\d{2})$/);
+    if (!m) return null;
+    const year = m[1];
+    const monthNum = Number(m[2]);
+    if (monthNum < 1 || monthNum > 12) return null;
+    return { year, monthNum };
+  }
+
+  function formatMonthHeading(ym) {
+    const parsed = parseYearMonth(ym);
+    if (!parsed) return ym;
+    if (state.lang === "en") {
+      return `${MONTHS_EN_LONG[parsed.monthNum]} ${parsed.year}`;
+    }
+    return `${parsed.year}년 ${parsed.monthNum}월`;
+  }
+
+  function formatMonthChipLabel(ym, count, showYear) {
+    const parsed = parseYearMonth(ym);
+    if (!parsed) return `${ym} · ${count}`;
+    if (state.lang === "en") {
+      const mon = KO_MONTHS_EN[parsed.monthNum];
+      return showYear ? `${mon} ${parsed.year} · ${count}` : `${mon} · ${count}`;
+    }
+    const shortYear = parsed.year.slice(-2);
+    return showYear ? `${shortYear}년 ${parsed.monthNum}월 · ${count}` : `${parsed.monthNum}월 · ${count}`;
+  }
+
+  function updateMonthsNavFade() {
     const nav = $("#archive-months-nav");
-    const monthsMeta = state.index?.months || [];
+    if (!nav) return;
+    const wrap = nav.closest(".months-nav-wrap");
+    if (!wrap) return;
+    const hasMoreRight = nav.scrollWidth - nav.clientWidth - nav.scrollLeft > 2;
+    wrap.classList.toggle("has-overflow-right", hasMoreRight);
+  }
+
+  function scrollMonthChipIntoView(targetMonth, smooth = false) {
+    const nav = $("#archive-months-nav");
+    if (!nav) return;
+    const activeChip = targetMonth
+      ? Array.from(nav.querySelectorAll("[data-load-month]")).find((el) => el.dataset.loadMonth === targetMonth)
+      : nav.querySelector(".chip-btn.is-active");
+    if (!activeChip) {
+      updateMonthsNavFade();
+      return;
+    }
+
+    const navRect = nav.getBoundingClientRect();
+    const chipRect = activeChip.getBoundingClientRect();
+    if (navRect.width > 0) {
+      const fadePad = 40;
+      let delta = 0;
+      if (chipRect.left < navRect.left) {
+        delta = chipRect.left - navRect.left - 8;
+      } else if (chipRect.right > navRect.right - fadePad) {
+        delta = chipRect.right - (navRect.right - fadePad);
+      }
+      if (Math.abs(delta) > 1) {
+        const maxLeft = Math.max(0, nav.scrollWidth - nav.clientWidth);
+        const nextLeft = Math.max(0, Math.min(maxLeft, nav.scrollLeft + delta));
+        if (smooth && typeof nav.scrollTo === "function") {
+          nav.scrollTo({ left: nextLeft, behavior: "smooth" });
+        } else {
+          nav.scrollLeft = nextLeft;
+        }
+      }
+    }
+    updateMonthsNavFade();
+  }
+
+  function renderArchiveMonthsNav() {
+    const dict = t();
+    const nav = $("#archive-months-nav");
+    const prevScrollLeft = nav.scrollLeft;
+    const monthsMeta = [...(state.index?.months || [])].sort((a, b) => b.month.localeCompare(a.month));
+
+    let prevYear = null;
     nav.innerHTML = monthsMeta
       .map((m) => {
+        const parsed = parseYearMonth(m.month);
+        const year = parsed ? parsed.year : null;
+        const showYear = !year || year !== prevYear;
+        if (year) prevYear = year;
+
         const loaded = state.loadedMonths.has(m.month);
-        return `<button type="button" class="chip-btn ${loaded ? "is-active" : ""}" data-load-month="${escapeHtml(m.month)}">${escapeHtml(m.month)} (${m.count})</button>`;
+        const label = formatMonthChipLabel(m.month, m.count, showYear);
+        const fullAria = `${formatMonthHeading(m.month)}, ${dict.itemCount(m.count)}`;
+        return `<button type="button" class="chip-btn ${loaded ? "is-active" : ""}" data-load-month="${escapeHtml(m.month)}" aria-pressed="${loaded}" aria-label="${escapeHtml(fullAria)}">${escapeHtml(label)}</button>`;
       })
       .join("");
+
+    nav.scrollLeft = prevScrollLeft;
+    updateMonthsNavFade();
   }
 
   function renderArchiveView() {
@@ -1042,7 +1145,7 @@
             .join("");
           return `
             <div class="archive-month-group">
-              <h2 class="month-heading"><span>${escapeHtml(ym)}</span><span class="count-pill">${escapeHtml(dict.itemCount(items.length))}</span></h2>
+              <h2 class="month-heading"><span>${escapeHtml(formatMonthHeading(ym))}</span><span class="count-pill">${escapeHtml(dict.itemCount(items.length))}</span></h2>
               <div class="card-grid">${cards}</div>
             </div>
           `;
@@ -1054,9 +1157,17 @@
     const wrap = $("#archive-load-more-wrap");
     if (nextMonth) {
       wrap.hidden = false;
-      $("#archive-load-more").textContent = dict.loadMoreMonth(nextMonth);
+      $("#archive-load-more").textContent = dict.loadMoreMonth(formatMonthHeading(nextMonth));
     } else {
       wrap.hidden = true;
+    }
+
+    if (!state.archiveNavScrolledOnce && state.view === "archive" && (state.index?.months?.length || 0) > 0) {
+      state.archiveNavScrolledOnce = true;
+      scrollMonthChipIntoView(state.lastSelectedMonth, false);
+      requestAnimationFrame(() => scrollMonthChipIntoView(state.lastSelectedMonth, false));
+    } else {
+      requestAnimationFrame(updateMonthsNavFade);
     }
   }
 
@@ -1225,10 +1336,18 @@
       const monthBtn = e.target.closest("[data-load-month]");
       if (monthBtn) {
         const month = monthBtn.dataset.loadMonth;
+        state.lastSelectedMonth = month;
         await ensureMonthLoaded(month);
         renderArchiveView();
+        scrollMonthChipIntoView(month, true);
       }
     });
+
+    const monthsNav = $("#archive-months-nav");
+    if (monthsNav) {
+      monthsNav.addEventListener("scroll", updateMonthsNavFade, { passive: true });
+    }
+    window.addEventListener("resize", updateMonthsNavFade, { passive: true });
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && !$("#lightbox").hidden) {
@@ -1276,8 +1395,10 @@
     $("#archive-load-more").addEventListener("click", async () => {
       const next = getNextUnloadedMonth();
       if (!next) return;
+      state.lastSelectedMonth = next;
       await ensureMonthLoaded(next);
       renderArchiveView();
+      scrollMonthChipIntoView(next, true);
     });
   }
 
@@ -1301,6 +1422,7 @@
 
       // Initial load: only the most recent 1 month archive for fast mobile load
       if (state.allMonthsOrder.length > 0) {
+        state.lastSelectedMonth = state.allMonthsOrder[0];
         await ensureMonthLoaded(state.allMonthsOrder[0]);
       }
 
