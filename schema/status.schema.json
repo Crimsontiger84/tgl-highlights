@@ -57,7 +57,7 @@
   "$defs": {
     "leagueStatus": {
       "type": "object",
-      "required": ["state", "message_ko", "next_match"],
+      "required": ["state", "message_ko", "message_en", "next_match"],
       "additionalProperties": false,
       "properties": {
         "state": {
@@ -65,6 +65,10 @@
           "enum": ["match_day", "no_match", "off_season"]
         },
         "message_ko": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message_en": {
           "type": "string",
           "minLength": 1
         },

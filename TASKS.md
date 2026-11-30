@@ -26,6 +26,13 @@
 4. 라이트박스의 빈 `<img src="">` 제거(열릴 때만 `src` 설정) — 페이지 URL로 불필요한 요청이 간다.
 5. PRD §5.3에 맞게 **다크 톤을 기본**으로 한다. 사용자 OS가 라이트 모드여도 다크 기본, 헤더에 라이트/다크 토글 추가(선택은 localStorage에 저장).
 
+### 추가 기능: 한/영 언어 토글 (PRD §F9)
+6. 헤더 최상단에 `한국어 | English` 토글 구현(PRD F9 전체).
+7. 스키마 변경: `summary_en`, `vocab`(article), `message_en`(status) 추가 → `schema/*.json`, `scripts/validate.py` 함께 수정.
+   - validate: `summary_ko`가 있는데 `summary_en`이 없으면 FAIL. `summary_en` 문장이 20단어를 넘으면 WARN.
+8. **백필 예외 (이번 1회만 허용)**: 기존 아카이브 95개 항목에 `summary_en`·`vocab` **필드 추가만** 허용. 다른 필드 수정·항목 삭제는 계속 금지. validate의 누적 검사가 통과해야 한다.
+9. `scripts/agy_prompt.md`에 F9 영어 문체 규칙과 신규 필드 작성 규칙 추가.
+
 ### 검증·보고
 - `python scripts/validate.py --check` → PASS
 - 2026-12-01, 12-02 07:00 자동 실행 로그 확인 → 아카이브 항목 수 증가(감소 없음) 확인
@@ -37,5 +44,7 @@
   daily_runs: 12-01 OK|FAIL (total N), 12-02 OK|FAIL (total N)
   external_ratio: 12-01 x/y, 12-02 x/y
   guard: 허용 경로 밖 변경 감지 테스트 결과
+  i18n: 토글 동작 OK|FAIL, summary_en 백필 N/95
+  sample_en: (영어 요약 예시 2개)
   issues: (목록)
   ```

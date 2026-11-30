@@ -56,6 +56,27 @@ def get_domain(url: str) -> str:
     return host
 
 
+_ABBREV_RE = re.compile(r"\b(No|vs|St|Mr|Mrs|Ms|Dr|Jr|Sr|Jan|Feb|Mar|Apr|Aug|Sep|Sept|Oct|Nov|Dec)\.", re.I)
+
+
+def split_english_sentences(text: str) -> list[str]:
+    """Split English summary text into sentences without breaking on abbreviations or decimals."""
+    cleaned = text.strip()
+    if not cleaned:
+        return []
+    # Protect common abbreviations, U.S., single-letter initials (e.g. "M. "), and decimals
+    protected = _ABBREV_RE.sub(lambda m: m.group(1) + "<DOT>", cleaned)
+    protected = re.sub(r"\bU\.S\.", "U<DOT>S<DOT>", protected)
+    protected = re.sub(r"\b([A-Z])\.\s+", r"\1<DOT> ", protected)
+    protected = re.sub(r"(\d)\.(\d)", r"\1<DOT>\2", protected)
+    parts = re.split(r"(?<=[.!?])\s+", protected)
+    return [p.replace("<DOT>", ".").strip() for p in parts if p.strip()]
+
+
+def count_english_words(sentence: str) -> int:
+    return len(re.findall(r"[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*", sentence))
+
+
 def load_previous_commit_archive_ids() -> tuple[dict[str, set[str]], int]:
     """Return ({month: set(ids)}, total_count) from HEAD commit if git history exists."""
     try:
@@ -263,6 +284,30 @@ def main() -> int:
                 dom = get_domain(src_url)
                 if allowed_domains and not any(dom == d or dom.endswith("." + d) for d in allowed_domains):
                     warnings.append(f"Article domain not in allowlist: {dom} ({item_id})")
+
+            # F9 i18n checks: summary_en required when summary_ko is present, <=20 words/sentence
+            summary_ko = item.get("summary_ko")
+            summary_en = item.get("summary_en")
+            has_ko = isinstance(summary_ko, str) and bool(summary_ko.strip())
+            has_en = isinstance(summary_en, str) and bool(summary_en.strip())
+            if has_ko and not has_en:
+                errors.append(f"Missing summary_en while summary_ko is present ({item_id})")
+            elif not has_ko and has_en:
+                errors.append(f"summary_en must be null when summary_ko is null ({item_id})")
+
+            if has_en:
+                for sent in split_english_sentences(summary_en):
+                    wc = count_english_words(sent)
+                    if wc > 20:
+                        warnings.append(f"summary_en sentence exceeds 20 words ({wc} words) ({item_id})")
+
+            if item_type == "article":
+                vocab = item.get("vocab")
+                if isinstance(vocab, list) and has_en:
+                    for entry in vocab:
+                        word = (entry.get("word") or "").strip()
+                        if word and not re.search(rf"(?<!\w){re.escape(word)}(?!\w)", summary_en, re.I):
+                            warnings.append(f"vocab word '{word}' not found in summary_en ({item_id})")
 
             if not args.no_network:
                 network_tasks.append((af, doc, item))

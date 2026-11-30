@@ -25,6 +25,7 @@
         "season",
         "title",
         "summary_ko",
+        "summary_en",
         "source_name",
         "source_url",
         "published_at",
@@ -55,6 +56,22 @@
         },
         "summary_ko": {
           "type": ["string", "null"]
+        },
+        "summary_en": {
+          "type": ["string", "null"]
+        },
+        "vocab": {
+          "type": ["array", "null"],
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "required": ["word", "meaning_ko"],
+            "additionalProperties": false,
+            "properties": {
+              "word": { "type": "string", "minLength": 1 },
+              "meaning_ko": { "type": "string", "minLength": 1 }
+            }
+          }
         },
         "source_name": {
           "type": "string",
@@ -135,6 +152,7 @@
         {
           "if": { "properties": { "type": { "const": "article" } } },
           "then": {
+            "required": ["vocab"],
             "properties": {
               "id": { "pattern": "^art-[a-f0-9]{12}$" }
             }

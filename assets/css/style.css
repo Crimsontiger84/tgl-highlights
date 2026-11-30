@@ -159,6 +159,68 @@ img {
   border-bottom: 1px solid var(--border);
 }
 
+.header-top-bar {
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-top-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.header-top-note {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.lang-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.lang-btn:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--bg-card) 70%, transparent);
+}
+
+.lang-btn.is-active {
+  color: var(--tgl-text);
+  font-weight: 800;
+}
+
+.lang-sep {
+  color: var(--border-strong);
+  font-size: 0.85rem;
+  user-select: none;
+}
+
 .header-inner {
   display: flex;
   flex-direction: column;
@@ -804,6 +866,46 @@ img {
 
 .article-link:hover .card-title {
   color: var(--tgl-text);
+}
+
+/* Today's Vocab (F9 - English Learning Mode) */
+.vocab-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.vocab-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tgl-text);
+}
+
+.vocab-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.vocab-word {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.vocab-meaning {
+  color: var(--text-muted);
 }
 
 /* Screenshots Carousel (F5) */

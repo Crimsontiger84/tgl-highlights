@@ -6,6 +6,7 @@
     "TGL": {
       "state": "off_season",
       "message_ko": "현재 TGL 시즌이 아닙니다. 2027 시즌 개막 예정: 2026년 12월 28일(월) 03:00 KST (현지 12월 27일)",
+      "message_en": "TGL is in the off-season now. The 2027 season starts on Dec 28, 2026 at 03:00 KST.",
       "next_match": {
         "date_kst": "12월 28일(월) 03:00 KST",
         "date_local": "2026-12-27 01:00 PM EST",
@@ -17,6 +18,7 @@
     "WTGL": {
       "state": "match_day",
       "message_ko": "오늘 WTGL 더블헤더 경기가 종료되었습니다. 뉴욕 GC가 보스턴 커먼을 5-4로 꺾고 첫 승을 거뒀고, 모터 시티 GC가 애틀랜타를 7-6으로 제압하며 플레이오프 진출을 확정했습니다.",
+      "message_en": "Two WTGL matches finished today. New York beat Boston 5-4 for its first win. Motor City beat Atlanta 7-6 to reach the playoffs.",
       "next_match": {
         "date_kst": "12월 2일(수) 10:00 KST",
         "date_local": "2026-12-01 08:00 PM EST",

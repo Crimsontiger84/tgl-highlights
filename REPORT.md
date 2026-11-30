@@ -1,11 +1,14 @@
 STATUS: DONE
 task: #2
 validate: PASS (total 95: match 25, video 40, article 30 | external_ratio: 0/0 | errors: 0, warnings: 0)
-daily_runs: 12-01 PENDING (scheduled 2026-12-01 07:00 KST), 12-02 PENDING (scheduled 2026-12-02 07:00 KST)
-external_ratio: 12-01 PENDING, 12-02 PENDING (unit test: 0/1 -> WARN/PASS, 1/2 -> 0 warnings/PASS)
-guard: PASS (clean tree exit 0; unauthorized [M index.html, ?? _guard_test_untracked.tmp] detected, logged, reverted, aborted with exit 2)
+daily_runs: 12-01 pending (scheduled 2026-12-01 07:00 KST), 12-02 pending (scheduled 2026-12-02 07:00 KST)
+external_ratio: 12-01 pending, 12-02 pending
+guard: PASS (isolated clone test: clean tree exit 0; unauthorized [M index.html, ?? _guard_test_untracked.tmp] detected, reverted, exit 2)
+i18n: 토글 동작 OK (무새로고침 전환·html lang·localStorage 저장/실패 폴백·오늘의 단어 표시·375px 오버플로 0), summary_en 백필 95/95 (article vocab 30/30, status message_en 2/2, 최대 문장 길이 15단어)
+sample_en:
+- [art-0638fcdcd269] "Motor City beat Atlanta 7-6 to become the first team in the WTGL playoffs. Three playoff spots are still open for the other teams." (vocab: become — ~가 되다, still — 여전히/아직, open — 열려 있는/남아 있는)
+- [art-41fd53674412] "Golf legend Annika Sorenstam designed a new par-3 hole called SOS. The design takes inspiration from a famous Swedish ship." (vocab: legend — 전설적인 인물, designed — 설계했다, inspiration — 영감)
 issues:
-- 현재 시각(2026-11-30 21:20 KST) 기준 12-01, 12-02 07:00 KST 자동 실행은 도래 전으로 로그 확인 대기 중
-- 작업 스케줄러 재등록 확인 완료: Interactive, WakeToRun=True, RunOnlyIfNetworkAvailable=True, StartWhenAvailable=True, DisallowStartIfOnBatteries=False, StopIfGoingOnBatteries=False, NextRunTime=2026-12-01 07:00:00
-- UI 수정 검증 완료: OS 라이트 모드에서도 다크 기본 적용, 헤더 라이트/다크 토글(localStorage 저장), 라이트박스 빈 src 제거(불필요 요청 0건), 375px 모바일 가로 스크롤 없음
-- 참고: 작업 #2 커밋 시 Claude가 로컬에서 수정한 `TASKS.md`는 내용 변경 없이 그대로 git에 반영하여 내일 07:00 자동 실행 시 path guard 오탐 및 rebase 충돌을 방지함
+- 현재 시각(2026-11-30 21:42 KST) 기준 12-01, 12-02 07:00 KST 자동 실행은 도래 전으로 pending
+- 작업 스케줄러 확인 완료: Interactive, WakeToRun=True, RunOnlyIfNetworkAvailable=True, StartWhenAvailable=True, DisallowStartIfOnBatteries=False, StopIfGoingOnBatteries=False, NextRunTime=2026-12-01 07:00:00
+- 규칙에 따라 CLAUDE.md/PRD.md/TASKS.md 미수정 및 git commit/push 미수행 (Claude 검토 후 배포 대기)

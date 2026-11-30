@@ -16,7 +16,20 @@
 2. **기존 아카이브 불변(Append-only)**: `data/archive/*.json`의 기존 항목은 오탈자가 있더라도 절대 수정하거나 삭제하지 마라. 기존 항목의 오류를 발견하면 `REPORT.md` 하단에 간단히 메모만 남겨라.
 3. **사실의 기준(Source of Truth)**: 경기 일정·결과·점수·순위·팀 로스터는 반드시 공식 사이트(`config/sources.json`에 등록된 `tglgolf.com`, `wtglgolf.com`) 값을 사용한다. 기사와 공식 값이 다르면 공식 값을 쓰고 기사는 원문 링크를 유지한다.
 4. **허용 출처 외 수집 금지**: 유튜브는 `config/sources.json`의 `youtube_channels` 허용 채널만, 기사는 `allowed_article_domains` 허용 매체만 수집한다. 개인·비공식 재업로드 영상, 출처 불명 블로그, 콘텐츠팜, 페이월로 본문 확인 불가 링크는 절대 수집하지 않는다.
-5. **추측·창작 금지**: 기사 `summary_ko`는 실제로 본문을 확인한 내용으로만 1~2문장 한국어로 작성한다. 본문을 확인할 수 없으면 `summary_ko: null`로 기록한다.
+5. **추측·창작 금지**: 기사 `summary_ko`는 실제로 본문을 확인한 내용으로만 1~2문장 한국어로 작성한다. 본문을 확인할 수 없으면 `summary_ko: null`, `summary_en: null`, `vocab: null`로 기록한다.
+
+## 영어 요약(`summary_en` · `message_en`) 및 단어(`vocab`) 작성 규칙 (PRD §F9)
+- 신규 항목(경기·영상·기사)마다 `summary_ko`와 함께 쉬운 영어 요약 `summary_en`을 작성한다(`summary_ko`가 `null`이면 `summary_en`도 `null`).
+- `data/status.json`의 각 리그 상태에도 `message_ko`와 함께 쉬운 영어 배너 문구 `message_en`을 작성한다.
+- **영어 문체 규칙 (영어 학습자용)**:
+  - 쉬운 일상 영어, 중학교~고등학교 수준(CEFR B1).
+  - **한 문장 15단어 이내**, 문장당 내용 1개(20단어 초과 시 `validate.py` WARN 발생).
+  - 관용구·속어·은어·어려운 단어 금지(예: `clinched` → `won`, `edged out` → `beat by a small margin`, `walk-off` → `won on the last hole`).
+  - 능동태·현재/과거 단순 시제 위주. 일반 골프 용어(`birdie`, `par`, `match play` 등)는 사용 가능하지만, 리그 고유 규칙 용어는 짧게 풀어 쓴다.
+  - 한국어 요약을 직역하지 말고 같은 사실을 자연스러운 쉬운 영어로 작성한다.
+- **오늘의 단어(`vocab`, article 전용)**:
+  - `[{ "word": "...", "meaning_ko": "..." }]` 형식으로 1~3개 작성한다(`summary_en`이 `null`이면 `vocab: null`).
+  - 반드시 해당 기사의 `summary_en`에 실제로 쓰인 단어만 포함한다.
 
 ## 실행 절차
 1. **현재 시각 및 기준 범위 확인**
@@ -29,9 +42,9 @@
    - TGL 및 WTGL의 일정(`schedule`), 결과(`results`), 순위(`standings`), 팀(`teams`), 뉴스를 확인한다.
    - 새로 종료된 경기가 있으면 `data/archive/YYYY-MM.json`(경기 게시월 기준)에 `type: "match"` 항목을 추가한다.
    - `data/standings.json`과 `data/schedule.json`을 최신 공식 값으로 덮어쓴다.
-   - `data/status.json`의 `leagues.TGL` 및 `leagues.WTGL` 상태(`state`, `message_ko`, `next_match`)를 정확히 작성한다.
-     - `no_match` 예시: `"오늘은 TGL 경기가 없습니다. 다음 경기: 12월 28일(월) 03:00 KST — Motor City Golf Club vs Boston Common Golf"`
-     - `off_season` 예시: `"현재 TGL 시즌이 아닙니다. 시즌 개막 예정: 2026년 12월 28일(월) 03:00 KST (현지 12월 27일)"` (미정이면 `'미정'`)
+   - `data/status.json`의 `leagues.TGL` 및 `leagues.WTGL` 상태(`state`, `message_ko`, `message_en`, `next_match`)를 정확히 작성한다.
+     - `no_match` 예시: `"오늘은 TGL 경기가 없습니다. 다음 경기: 12월 28일(월) 03:00 KST — Motor City Golf Club vs Boston Common Golf"` / `"There is no TGL match today. Next match: Dec 28 at 03:00 KST — Motor City vs Boston Common."`
+     - `off_season` 예시: `"현재 TGL 시즌이 아닙니다. 시즌 개막 예정: 2026년 12월 28일(월) 03:00 KST (현지 12월 27일)"` / `"TGL is in the off-season now. The new season starts on Dec 28, 2026 (KST)."` (미정이면 `'미정'` / `'TBD'`)
 
 3. **유튜브 하이라이트 수집**
    - `config/sources.json` 허용 채널(`@TGL`, `@espn`, `@PGATOUR`, `@LPGA`)의 최신 영상을 확인한다.
@@ -44,7 +57,7 @@
    - 경기 없음/오프시즌이어도 **최근 7일 내 관련 기사(트레이드, 선수 합류, 시즌 발표 등)** 를 수집한다.
    - 하루 목표: 최대 10개. 정규화 URL(쿼리스트링 `utm_*` 등 제거) 기준 중복 제외.
    - ID 형식: `art-{sha1(정규화URL) 앞 12자리 소문자 hex}`.
-   - 기사 원문 제목(`title`)은 원문 유지, 본문 확인 후 1~2문장 한국어 요약(`summary_ko`) 작성(본문 미확인 시 `null`).
+   - 기사 원문 제목(`title`)은 원문 유지, 본문 확인 후 1~2문장 한국어 요약(`summary_ko`)과 F9 규칙을 따르는 쉬운 영어 요약(`summary_en`), 그리고 `summary_en`에서 고른 1~3개의 `vocab`을 함께 작성한다(본문 미확인 시 모두 `null`).
 
 5. **파일 저장 및 인덱스 갱신**
    - 신규 항목을 해당 월 `data/archive/YYYY-MM.json`에 추가한다(새 월이면 파일 생성).

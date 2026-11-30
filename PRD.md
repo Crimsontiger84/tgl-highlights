@@ -84,6 +84,17 @@
 ### F7. 시즌 정보
 - 순위표(공식 값), 팀 목록, 다음 경기 3개.
 
+### F9. 한/영 언어 토글 (영어 학습용)
+- 헤더 최상단에 `한국어 | English` 토글. 기본값 한국어, 선택은 localStorage에 저장(실패해도 한국어로 정상 표시).
+- 전환 범위: UI 라벨·버튼·빈 상태 문구·상태 배너 문구·요약 전체. 기사/영상 **원문 제목은 그대로**(이미 영어).
+- 페이지 새로고침 없이 즉시 전환, `<html lang>`도 함께 변경.
+- **영어 문체 규칙 (사용자가 영어 학습 중)**:
+  - 쉬운 일상 영어, 중학교~고등학교 수준(CEFR B1). 한 문장 15단어 이내, 문장당 내용 1개.
+  - 관용구·속어·은어·어려운 단어 금지(예: `clinched` → `won`, `edged out` → `beat by a small margin`, `walk-off` → `won on the last hole`).
+  - 능동태·현재/과거 단순 시제 위주. 골프 용어(birdie, par, match play 등)는 써도 되지만 리그 고유 규칙 용어는 짧게 풀어 쓴다.
+  - 한국어 요약을 직역하지 말고, 같은 내용을 자연스러운 쉬운 영어로 쓴다.
+- **오늘의 단어**: 영어 모드에서 각 기사 카드 아래에 `vocab` 1~3개를 작은 글씨로 표시(`word — 한국어 뜻`). 기사 요약에 실제로 쓰인 단어만.
+
 ### F8. 갱신 정보
 - 푸터에 "마지막 갱신: YYYY-MM-DD HH:MM KST", 실패 시 "오늘 갱신 실패 — 어제 데이터 표시 중".
 
@@ -112,8 +123,8 @@ config/
   "updated_at": "2026-12-01T07:03:00+09:00",
   "run_ok": true,
   "leagues": {
-    "TGL":  { "state": "match_day", "message_ko": "...", "next_match": { "date_kst": "...", "home": "...", "away": "...", "official_url": "..." } },
-    "WTGL": { "state": "off_season", "message_ko": "...", "next_match": null }
+    "TGL":  { "state": "match_day", "message_ko": "...", "message_en": "...", "next_match": { "date_kst": "...", "home": "...", "away": "...", "official_url": "..." } },
+    "WTGL": { "state": "off_season", "message_ko": "...", "message_en": "...", "next_match": null }
   },
   "today_item_ids": ["..."],
   "screenshots": [ { "league": "TGL", "page": "home", "path": "assets/screenshots/2026-12-01/tgl-home.webp", "source_url": "...", "captured_at": "...", "notes": null } ]
@@ -129,6 +140,8 @@ config/
 | `season` | string | ✔ | 예: `2026-27` |
 | `title` | string | ✔ | 원문 제목 |
 | `summary_ko` | string \| null | ✔ | 1~2문장, 본문 확인한 경우만 |
+| `summary_en` | string \| null | ✔ | F9 문체 규칙을 따르는 쉬운 영어 요약. `summary_ko`가 null이면 null |
+| `vocab` | array \| null | article만 | `[{ "word": "...", "meaning_ko": "..." }]` 최대 3개, `summary_en`에 쓰인 단어만 |
 | `source_name` | string | ✔ | 매체/채널명 |
 | `source_url` | string(URL) | ✔ | 정규화된 최종 URL |
 | `published_at` | datetime | ✔ | 원 게시 시각 |
@@ -217,6 +230,7 @@ config/
 - 하루 목표: 영상 최대 10, 기사 최대 10 (경기일은 영상 우선).
 - 허용 출처 외 수집 금지, 추측·창작 금지, 확인 불가 시 `null`.
 - 기존 아카이브 항목 수정·삭제 금지(오탈자 포함). 오류 발견 시 `REPORT.md`에 기록만.
+- 신규 항목마다 `summary_ko`와 `summary_en`(F9 문체 규칙)을 함께 작성하고, 기사는 `vocab`도 작성.
 
 ---
 

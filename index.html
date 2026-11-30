@@ -13,13 +13,30 @@
     } catch (e) {
       document.documentElement.dataset.theme = "dark";
     }
+    try {
+      var l = localStorage.getItem("tgl_lang");
+      document.documentElement.lang = l === "en" ? "en" : "ko";
+    } catch (e) {
+      document.documentElement.lang = "ko";
+    }
   </script>
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-  <a class="skip-link" href="#main-content">본문으로 바로가기</a>
+  <a class="skip-link" href="#main-content" data-i18n="skipLink">본문으로 바로가기</a>
 
   <header class="site-header">
+    <div class="header-top-bar">
+      <div class="container header-top-inner">
+        <span class="header-top-note" data-i18n="headerTopNote">매일 07:00 KST 자동 갱신</span>
+        <div class="lang-toggle" role="group" aria-label="언어 선택 / Language">
+          <button type="button" class="lang-btn is-active" data-lang="ko" aria-pressed="true">한국어</button>
+          <span class="lang-sep" aria-hidden="true">|</span>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">English</button>
+        </div>
+      </div>
+    </div>
+
     <div class="container header-inner">
       <div class="brand-row">
         <a href="#home" class="brand" aria-label="TGL · WTGL Daily 홈">
@@ -31,15 +48,15 @@
         </a>
         <div class="header-actions">
           <nav class="view-nav" aria-label="화면 전환">
-            <a href="#home" class="nav-pill is-active" data-view="home">오늘</a>
-            <a href="#archive" class="nav-pill" data-view="archive">아카이브</a>
+            <a href="#home" class="nav-pill is-active" data-view="home" data-i18n="navToday">오늘</a>
+            <a href="#archive" class="nav-pill" data-view="archive" data-i18n="navArchive">아카이브</a>
           </nav>
           <button type="button" id="theme-toggle" class="icon-btn theme-btn" aria-label="라이트 모드로 전환" aria-pressed="false" title="라이트/다크 테마 전환">☀</button>
         </div>
       </div>
 
       <div class="league-toggle" role="group" aria-label="리그 필터">
-        <button type="button" class="league-btn is-active" data-league="ALL" aria-pressed="true">전체</button>
+        <button type="button" class="league-btn is-active" data-league="ALL" aria-pressed="true" data-i18n="leagueAll">전체</button>
         <button type="button" class="league-btn league-btn-tgl" data-league="TGL" aria-pressed="false">
           <span class="league-dot" aria-hidden="true"></span>TGL
         </button>
@@ -59,8 +76,8 @@
       <!-- F1: 오늘의 상태 배너 -->
       <section class="section" aria-labelledby="heading-status">
         <div class="section-head">
-          <h1 id="heading-status" class="section-title">오늘의 상태</h1>
-          <span id="status-date" class="meta-chip">불러오는 중...</span>
+          <h1 id="heading-status" class="section-title" data-i18n="headingStatus">오늘의 상태</h1>
+          <span id="status-date" class="meta-chip" data-i18n="loading">불러오는 중...</span>
         </div>
         <div id="status-grid" class="status-grid" aria-live="polite">
           <div class="skeleton-card"></div>
@@ -71,7 +88,7 @@
       <!-- F2: 최근 경기 결과 -->
       <section class="section" aria-labelledby="heading-matches">
         <div class="section-head">
-          <h2 id="heading-matches" class="section-title">최근 경기 결과</h2>
+          <h2 id="heading-matches" class="section-title" data-i18n="headingMatches">최근 경기 결과</h2>
           <span id="matches-count" class="count-pill">0</span>
         </div>
         <div id="matches-grid" class="card-grid"></div>
@@ -80,7 +97,7 @@
       <!-- F3: 하이라이트 영상 -->
       <section class="section" aria-labelledby="heading-videos">
         <div class="section-head">
-          <h2 id="heading-videos" class="section-title">하이라이트 영상</h2>
+          <h2 id="heading-videos" class="section-title" data-i18n="headingVideos">하이라이트 영상</h2>
           <span id="videos-count" class="count-pill">0</span>
         </div>
         <div id="videos-grid" class="card-grid"></div>
@@ -89,7 +106,7 @@
       <!-- F4: 주요 기사 -->
       <section class="section" aria-labelledby="heading-articles">
         <div class="section-head">
-          <h2 id="heading-articles" class="section-title">주요 기사</h2>
+          <h2 id="heading-articles" class="section-title" data-i18n="headingArticles">주요 기사</h2>
           <span id="articles-count" class="count-pill">0</span>
         </div>
         <div id="articles-grid" class="card-grid"></div>
@@ -98,7 +115,7 @@
       <!-- F5: 공식 사이트 스크린샷 -->
       <section class="section" aria-labelledby="heading-screenshots">
         <div class="section-head">
-          <h2 id="heading-screenshots" class="section-title">공식 사이트 스냅샷</h2>
+          <h2 id="heading-screenshots" class="section-title" data-i18n="headingScreenshots">공식 사이트 스냅샷</h2>
           <div class="carousel-controls">
             <button type="button" id="shot-prev" class="icon-btn" aria-label="이전 스크린샷">&#8249;</button>
             <button type="button" id="shot-next" class="icon-btn" aria-label="다음 스크린샷">&#8250;</button>
@@ -110,20 +127,20 @@
       <!-- F7: 시즌 정보 (순위 · 다음 경기 · 팀) -->
       <section class="section" aria-labelledby="heading-season">
         <div class="section-head">
-          <h2 id="heading-season" class="section-title">시즌 정보</h2>
+          <h2 id="heading-season" class="section-title" data-i18n="headingSeason">시즌 정보</h2>
         </div>
         <div class="season-layout">
           <div class="panel">
-            <h3 class="panel-title">순위표</h3>
+            <h3 class="panel-title" data-i18n="panelStandings">순위표</h3>
             <div id="standings-container"></div>
           </div>
           <div class="panel">
-            <h3 class="panel-title">다음 경기</h3>
+            <h3 class="panel-title" data-i18n="panelUpcoming">다음 경기</h3>
             <div id="upcoming-container"></div>
           </div>
         </div>
         <div class="panel teams-panel">
-          <h3 class="panel-title">참가 팀 &amp; 로스터</h3>
+          <h3 class="panel-title" data-i18n="panelTeams">참가 팀 &amp; 로스터</h3>
           <div id="teams-container" class="teams-grid"></div>
         </div>
       </section>
@@ -133,24 +150,24 @@
     <div id="view-archive" hidden>
       <section class="section" aria-labelledby="heading-archive">
         <div class="section-head">
-          <h1 id="heading-archive" class="section-title">누적 아카이브</h1>
+          <h1 id="heading-archive" class="section-title" data-i18n="headingArchive">누적 아카이브</h1>
           <span id="archive-total" class="count-pill">0</span>
         </div>
 
         <div class="archive-filters" role="region" aria-label="아카이브 필터">
           <label class="search-field">
-            <span class="sr-only">키워드 검색</span>
+            <span class="sr-only" data-i18n="searchLabel">키워드 검색</span>
             <input type="search" id="archive-search" placeholder="팀, 선수, 제목, 매체 검색..." autocomplete="off">
           </label>
           <div class="filter-row">
             <div class="filter-group" role="group" aria-label="콘텐츠 유형">
-              <button type="button" class="chip-btn is-active" data-type="ALL">전체</button>
-              <button type="button" class="chip-btn" data-type="match">경기</button>
-              <button type="button" class="chip-btn" data-type="video">영상</button>
-              <button type="button" class="chip-btn" data-type="article">기사</button>
+              <button type="button" class="chip-btn is-active" data-type="ALL" data-i18n="typeAll">전체</button>
+              <button type="button" class="chip-btn" data-type="match" data-i18n="typeMatch">경기</button>
+              <button type="button" class="chip-btn" data-type="video" data-i18n="typeVideo">영상</button>
+              <button type="button" class="chip-btn" data-type="article" data-i18n="typeArticle">기사</button>
             </div>
             <label class="select-wrap">
-              <span class="sr-only">시즌 선택</span>
+              <span class="sr-only" data-i18n="seasonSelectLabel">시즌 선택</span>
               <select id="archive-season">
                 <option value="ALL">모든 시즌</option>
               </select>
@@ -161,7 +178,7 @@
         <div id="archive-months-nav" class="months-nav" aria-label="월별 데이터 선택"></div>
         <div id="archive-list" class="archive-list"></div>
         <div id="archive-load-more-wrap" class="load-more-wrap" hidden>
-          <button type="button" id="archive-load-more" class="btn-secondary">이전 달 더 불러오기</button>
+          <button type="button" id="archive-load-more" class="btn-secondary" data-i18n="loadMoreFallback">이전 달 더 불러오기</button>
         </div>
       </section>
     </div>
@@ -171,7 +188,7 @@
   <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="스크린샷 확대 보기" hidden>
     <div class="lightbox-backdrop" data-close-lightbox></div>
     <div class="lightbox-dialog">
-      <button type="button" class="lightbox-close icon-btn" data-close-lightbox aria-label="닫기">&times;</button>
+      <button type="button" id="lightbox-close-btn" class="lightbox-close icon-btn" data-close-lightbox aria-label="닫기">&times;</button>
       <img id="lightbox-img" alt="">
       <div id="lightbox-caption" class="lightbox-caption"></div>
     </div>
@@ -180,8 +197,8 @@
   <!-- F8: 푸터 -->
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p id="footer-updated" class="footer-status">갱신 시각 확인 중...</p>
-      <p class="footer-note">
+      <p id="footer-updated" class="footer-status" data-i18n="checkingUpdated">갱신 시각 확인 중...</p>
+      <p class="footer-note" data-i18n="footerNote">
         경기 일정·결과·순위는 TGL 및 WTGL 공식 사이트 기준입니다. 본 사이트는 개인 열람용 비공식 허브이며 공식 로고를 사용하지 않습니다.
       </p>
     </div>
